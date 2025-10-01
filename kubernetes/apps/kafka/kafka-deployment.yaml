@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-deployment
+  labels:
+    app: kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      name: kafka
+      labels:
+        app: kafka
+        space: automation
+    spec:
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: kafka
+          image: bitnami/kafka:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9092
+          env:
+            - name: KAFKA_CFG_NODE_ID
+              value: '0'
+            - name: KAFKA_CFG_PROCESS_ROLES
+              value: 'controller,broker'
+            - name: KAFKA_CFG_LISTENERS
+              value: 'INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093'
+            - name: KAFKA_CFG_ADVERTISED_LISTENERS
+              value: 'INTERNAL://kafka:29092,EXTERNAL://localhost:9092'
+            - name: KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP
+              value: 'CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT'
+            - name: KAFKA_CFG_CONTROLLER_QUORUM_VOTERS
+              value: '0@localhost:9093'
+            - name: KAFKA_CFG_CONTROLLER_LISTENER_NAMES
+              value: 'CONTROLLER'
+            - name: KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE
+              value: 'true'
+            - name: KAFKA_CFG_INTER_BROKER_LISTENER_NAME
+              value: 'INTERNAL'
+          volumeMounts:
+            - name: kafka-storage
+              mountPath: /bitnami/kafka
+      restartPolicy: Always
+      volumes:
+        - name: kafka-storage
+          persistentVolumeClaim:
+            claimName: kafka-pvc

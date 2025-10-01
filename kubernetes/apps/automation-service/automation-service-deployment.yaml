@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: automation-service-deployment
+  labels:
+    app: automation-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: automation-service
+  template:
+    metadata:
+      name: automation-service
+      labels:
+        app: automation-service
+        space: userspace
+    spec:
+      containers:
+        - name: automation-service
+          image: acr1for1my1aks1demo1project.azurecr.io/automation-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: CONFIG_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: CONFIG_SERVICE_URL
+            - name: CONFIG_SERVICE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: CONFIG_SERVICE_PORT
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: LOG_DIR
+              value: "/logs"
+          volumeMounts:
+            - name: automation-terraform-state
+              mountPath: /app/terraform_state
+      volumes:
+        - name: automation-terraform-state
+          persistentVolumeClaim:
+            claimName: automation-service-pvc
+      restartPolicy: Always

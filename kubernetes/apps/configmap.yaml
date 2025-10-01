@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-config
+data:
+  POSTGRES_CONNECTION_STR: "r2dbc:postgresql://postgres:5432/postgres"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+  CONFIG_SERVICE_URL: "localhost"
+  CONFIG_SERVICE_PORT: "80"

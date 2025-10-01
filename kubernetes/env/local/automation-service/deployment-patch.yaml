@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: automation-service-deployment
+spec:
+  selector:
+    matchLabels:
+      app: automation-service
+  template:
+    spec:
+      containers:
+        - name: automation-service
+          image: automation-service:latest
