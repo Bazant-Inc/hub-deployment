@@ -128,6 +128,8 @@ resource "azurerm_cosmosdb_account" "cosmosdb" {
   resource_group_name = azurerm_resource_group.rg.name
   kind                = "MongoDB"
 
+  mongo_server_version = "7.0"
+
   capabilities {
     name = "EnableServerless"
   }
@@ -143,18 +145,36 @@ resource "azurerm_cosmosdb_account" "cosmosdb" {
 }
 
 # --- Cosmos DB Mongo Database and Collection ---
-resource "azurerm_cosmosdb_mongo_database" "mongodb" {
-  name                = "maindb"
+resource "azurerm_cosmosdb_mongo_database" "mongo-config-service-db" {
+  name                = "config-service"
   resource_group_name = azurerm_resource_group.rg.name
   account_name        = azurerm_cosmosdb_account.cosmosdb.name
 }
 
-resource "azurerm_cosmosdb_mongo_collection" "mongo_collection" {
-  name                = "items"
+resource "azurerm_cosmosdb_mongo_collection" "mongo_workspaces_collection" {
+  name                = "workspaces"
   resource_group_name = azurerm_resource_group.rg.name
   account_name        = azurerm_cosmosdb_account.cosmosdb.name
-  database_name       = azurerm_cosmosdb_mongo_database.mongodb.name
+  database_name       = azurerm_cosmosdb_mongo_database.mongo-config-service-db.name
   shard_key           = "_id"
+
+  index {
+    keys   = ["_id"]
+    unique = true
+  }
+}
+
+resource "azurerm_cosmosdb_mongo_collection" "mongo_agents_collection" {
+  name                = "agents"
+  resource_group_name = azurerm_resource_group.rg.name
+  account_name        = azurerm_cosmosdb_account.cosmosdb.name
+  database_name       = azurerm_cosmosdb_mongo_database.mongo-config-service-db.name
+  shard_key           = "_id"
+
+  index {
+    keys   = ["_id"]
+    unique = true
+  }
 }
 
 # --- Azure Service Plan for Azure Function ---
@@ -180,7 +200,7 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
 
   runtime_name                = "node"
   runtime_version             = "20"
-  service_plan_id             = azurerm_service_plan.service-plan.name
+  service_plan_id             = azurerm_service_plan.service-plan.id
   storage_authentication_type = "StorageAccountConnectionString"
   storage_container_endpoint  = "${azurerm_storage_account.function_storage.primary_blob_endpoint}${azurerm_storage_container.storage-container.name}"
   storage_container_type      = "blobContainer"
@@ -188,12 +208,14 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
 
   app_settings = {
     "AzureWebJobsStorage"                   = azurerm_storage_account.function_storage.primary_connection_string
-    "FUNCTIONS_WORKER_RUNTIME"              = "node"
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.app_insights.connection_string
     "MONGODB_URI"                           = azurerm_cosmosdb_account.cosmosdb.primary_mongodb_connection_string
+    "SCM_DO_BUILD_DURING_DEPLOYMENT"        = true
   }
 
   identity {
     type = "SystemAssigned"
   }
+
+  site_config {}
 }
