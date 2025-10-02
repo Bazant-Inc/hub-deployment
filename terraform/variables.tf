@@ -1,13 +1,13 @@
 variable "subscription_id" {
-  type = string
+  type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default = "525e1271-305c-457f-84b0-93ba16724bbe"
+  default     = "776b9643-929d-44e7-a75b-2250dd71f98d"
 }
 
 variable "resource_group_name_prefix" {
   type        = string
   description = "A prefix for the resource group name."
-  default     = "aks-demo-project"
+  default     = "bazant-hub"
 }
 
 variable "location" {
@@ -19,13 +19,13 @@ variable "location" {
 variable "aks_cluster_name" {
   type        = string
   description = "The name for the AKS cluster."
-  default     = "test-aks-cluster"
+  default     = "bazant-aks-cluster"
 }
 
 variable "acr_name" {
-  type = string
+  type        = string
   description = "Unique name to ACR (it will be in domain url)."
-  default = "acr1for1my1aks1demo1project"
+  default     = "bazant"
 }
 
 variable "kubernetes_version" {
@@ -40,9 +40,38 @@ variable "node_vm_size" {
   default     = "Standard_A2_v2"
 }
 
-
 variable "system_node_count" {
   type        = number
   description = "The number of nodes in the system node pool."
   default     = 2
+}
+
+variable "function_app_name" {
+  type        = string
+  description = "Globally unique name for the Azure Function App"
+  default     = "bazant-function"
+}
+
+variable "storage_account_name" {
+  type        = string
+  description = "Globally unique name for the Storage Account"
+  default     = "bazant-storage"
+}
+
+variable "cosmosdb_account_name" {
+  type        = string
+  description = "Globally unique name for the Cosmos DB account."
+  default     = "bazant-mongo-cosmosdb"
+}
+
+variable "service_plan_name" {
+  type        = string
+  description = "Globally unique name of the function's underlying App Service Plan"
+  default     = "bazant-service-plan"
+}
+
+variable "storage_container_name" {
+  type        = string
+  description = "Globally unique name of the function's underlying Storage Container"
+  default     = "bazant-storage-container"
 }

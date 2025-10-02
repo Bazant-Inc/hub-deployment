@@ -18,7 +18,7 @@ provider "azurerm" {
 # --- Azure Infrastructure with AKS ---
 
 resource "azurerm_resource_group" "rg" {
-  name     = "com-test"
+  name     = "bazant-rg"
   location = var.location
 }
 
@@ -101,4 +101,99 @@ resource "helm_release" "ingress-nginx" {
   create_namespace = true
   repository       = "https://kubernetes.github.io/ingress-nginx"
   chart            = "ingress-nginx"
+}
+
+# --- Azure Function Storage Account ---
+resource "azurerm_storage_account" "function_storage" {
+  account_replication_type = "LRS"
+  account_tier             = "Standard"
+  location                 = azurerm_resource_group.rg.location
+  name                     = var.storage_account_name
+  resource_group_name      = azurerm_resource_group.rg.name
+}
+
+# --- Insights for Azure Function ---
+resource "azurerm_application_insights" "app_insights" {
+  application_type    = "web"
+  location            = azurerm_resource_group.rg.location
+  name                = "${var.function_app_name}-insights"
+  resource_group_name = azurerm_resource_group.rg.name
+}
+
+# --- Azure CosmosDB for MongoDB (Serverless) ---
+resource "azurerm_cosmosdb_account" "cosmosdb" {
+  location            = azurerm_resource_group.rg.location
+  name                = var.cosmosdb_account_name
+  offer_type          = "Standard"
+  resource_group_name = azurerm_resource_group.rg.name
+  kind                = "MongoDB"
+
+  capabilities {
+    name = "EnableServerless"
+  }
+
+  consistency_policy {
+    consistency_level = "Session"
+  }
+
+  geo_location {
+    location          = azurerm_resource_group.rg.location
+    failover_priority = 0
+  }
+}
+
+# --- Cosmos DB Mongo Database and Collection ---
+resource "azurerm_cosmosdb_mongo_database" "mongodb" {
+  name                = "maindb"
+  resource_group_name = azurerm_resource_group.rg.name
+  account_name        = azurerm_cosmosdb_account.cosmosdb.name
+}
+
+resource "azurerm_cosmosdb_mongo_collection" "mongo_collection" {
+  name                = "items"
+  resource_group_name = azurerm_resource_group.rg.name
+  account_name        = azurerm_cosmosdb_account.cosmosdb.name
+  database_name       = azurerm_cosmosdb_mongo_database.mongodb.name
+  shard_key           = "_id"
+}
+
+# --- Azure Service Plan for Azure Function ---
+resource "azurerm_service_plan" "service-plan" {
+  name                = var.service_plan_name
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+  sku_name            = "FC1"
+  os_type             = "Linux"
+}
+
+resource "azurerm_storage_container" "storage-container" {
+  name                  = var.storage_container_name
+  storage_account_id    = azurerm_storage_account.function_storage.id
+  container_access_type = "private"
+}
+
+# --- Azure Function App (Flex Consumption Plan) ---
+resource "azurerm_function_app_flex_consumption" "function_app" {
+  location            = azurerm_resource_group.rg.location
+  name                = var.function_app_name
+  resource_group_name = azurerm_resource_group.rg.name
+
+  runtime_name                = "node"
+  runtime_version             = "20"
+  service_plan_id             = azurerm_service_plan.service-plan.name
+  storage_authentication_type = "StorageAccountConnectionString"
+  storage_container_endpoint  = "${azurerm_storage_account.function_storage.primary_blob_endpoint}${azurerm_storage_container.storage-container.name}"
+  storage_container_type      = "blobContainer"
+  storage_access_key          = azurerm_storage_account.function_storage.primary_access_key
+
+  app_settings = {
+    "AzureWebJobsStorage"                   = azurerm_storage_account.function_storage.primary_connection_string
+    "FUNCTIONS_WORKER_RUNTIME"              = "node"
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.app_insights.connection_string
+    "MONGODB_URI"                           = azurerm_cosmosdb_account.cosmosdb.primary_mongodb_connection_string
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
 }
