@@ -11,3 +11,11 @@ output "kube_config_raw" {
   value       = azurerm_kubernetes_cluster.aks_cluster.kube_config_raw
   sensitive   = true
 }
+
+output "function_app_name" {
+  value = azurerm_function_app_flex_consumption.function_app.name
+}
+
+output "function_app_hostname" {
+  value = azurerm_function_app_flex_consumption.function_app.default_hostname
+}

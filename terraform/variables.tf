@@ -55,7 +55,7 @@ variable "function_app_name" {
 variable "storage_account_name" {
   type        = string
   description = "Globally unique name for the Storage Account"
-  default     = "bazant-storage"
+  default     = "bazantfuncstorage"
 }
 
 variable "cosmosdb_account_name" {

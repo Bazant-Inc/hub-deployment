@@ -128,6 +128,8 @@ resource "azurerm_cosmosdb_account" "cosmosdb" {
   resource_group_name = azurerm_resource_group.rg.name
   kind                = "MongoDB"
 
+  mongo_server_version = "7.0"
+
   capabilities {
     name = "EnableServerless"
   }
@@ -180,7 +182,7 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
 
   runtime_name                = "node"
   runtime_version             = "20"
-  service_plan_id             = azurerm_service_plan.service-plan.name
+  service_plan_id             = azurerm_service_plan.service-plan.id
   storage_authentication_type = "StorageAccountConnectionString"
   storage_container_endpoint  = "${azurerm_storage_account.function_storage.primary_blob_endpoint}${azurerm_storage_container.storage-container.name}"
   storage_container_type      = "blobContainer"
@@ -196,4 +198,6 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
   identity {
     type = "SystemAssigned"
   }
+
+  site_config {}
 }
