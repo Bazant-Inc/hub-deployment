@@ -5,7 +5,6 @@ resources:
   - ../../apps/automation-service
   - ../../apps/backend
   - ../../apps/kafka
-  - ../../apps/mongodb
   - ../../apps/postgres
 patches:
   - path: automation-service/deployment-patch.yaml
@@ -28,10 +27,6 @@ patches:
     target:
       kind: Service
       name: kafka-service
-  - path: mongodb/service-patch.yaml
-    target:
-      kind: Service
-      name: mongodb-service
   - path: postgres/service-patch.yaml
     target:
       kind: Service
