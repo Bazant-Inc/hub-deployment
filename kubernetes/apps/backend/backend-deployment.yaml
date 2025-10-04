@@ -43,4 +43,9 @@ spec:
                 secretKeyRef:
                   name: service-secret
                   key: POSTGRES_PASSWORD
+            - name: CONFIG_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: CONFIG_SERVICE_URL
       restartPolicy: Always
