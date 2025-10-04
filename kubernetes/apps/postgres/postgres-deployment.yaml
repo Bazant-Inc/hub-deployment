@@ -16,6 +16,10 @@ spec:
         app: postgres
         space: userspace
     spec:
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: postgres
           image: postgres:latest
@@ -28,12 +32,11 @@ spec:
                 secretKeyRef:
                   name: service-secret
                   key: POSTGRES_PASSWORD
-          volumeMounts:
-            - mountPath: /var/lib/postgresql/data
-              name: postgres-storage
-              subPath: postgres
-      volumes:
-        - name: postgres-storage
-          persistentVolumeClaim:
-            claimName: postgres-pvc
+#          volumeMounts:
+#            - mountPath: /var/lib/postgresql/data
+#              name: postgres-storage
+#      volumes:
+#        - name: postgres-storage
+#          persistentVolumeClaim:
+#            claimName: postgres-pvc
       restartPolicy: Always
