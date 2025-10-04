@@ -210,7 +210,6 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
     "AzureWebJobsStorage"                   = azurerm_storage_account.function_storage.primary_connection_string
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.app_insights.connection_string
     "MONGODB_URI"                           = azurerm_cosmosdb_account.cosmosdb.primary_mongodb_connection_string
-    "SCM_DO_BUILD_DURING_DEPLOYMENT"        = true
   }
 
   identity {
