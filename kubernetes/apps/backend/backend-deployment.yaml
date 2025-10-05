@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: acr1for1my1aks1demo1project.azurecr.io/backend:latest
+          image: bazant.azurecr.io/backend:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -43,4 +43,9 @@ spec:
                 secretKeyRef:
                   name: service-secret
                   key: POSTGRES_PASSWORD
+            - name: CONFIG_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: CONFIG_SERVICE_URL
       restartPolicy: Always

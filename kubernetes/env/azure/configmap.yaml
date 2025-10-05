@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-local-config
+data:
+  CONFIG_SERVICE_URL: "https://bazant-function.azurewebsites.net/api"
+  CONFIG_SERVICE_PORT: "443"
+  CONFIG_SERVICE_FULL_URL: "https://bazant-function.azurewebsites.net/api"

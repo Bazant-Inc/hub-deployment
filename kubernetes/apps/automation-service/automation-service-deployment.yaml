@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: automation-service
-          image: acr1for1my1aks1demo1project.azurecr.io/automation-service:latest
+          image: bazant.azurecr.io/automation-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
