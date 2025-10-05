@@ -177,6 +177,19 @@ resource "azurerm_cosmosdb_mongo_collection" "mongo_agents_collection" {
   }
 }
 
+resource "azurerm_cosmosdb_mongo_collection" "mongo_storage_containers_collection" {
+  name                = "storage_containers"
+  resource_group_name = azurerm_resource_group.rg.name
+  account_name        = azurerm_cosmosdb_account.cosmosdb.name
+  database_name       = azurerm_cosmosdb_mongo_database.mongo-config-service-db.name
+  shard_key           = "_id"
+
+  index {
+    keys   = ["_id"]
+    unique = true
+  }
+}
+
 # --- Azure Service Plan for Azure Function ---
 resource "azurerm_service_plan" "service-plan" {
   name                = var.service_plan_name
