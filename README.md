@@ -50,9 +50,9 @@ deployment.
 Before you deploy, you need to add a secret:
 
 ```shell
-kubectl create secret service-secret \
-  --POSTGRES_USER=postgres \
-  --POSTGRES_PASSWORD=postgres
+kubectl create secret generic service-secret \
+  --from-literal=POSTGRES_USER=postgres \
+  --from-literal=POSTGRES_PASSWORD=postgres
 ```
 
 If you're doing it locally with minikube, you need to build all necessary non-public images and load them to minikube
@@ -62,7 +62,7 @@ If you're deploying it to AKS, you need to add another secret for dockerhub logi
 images:
 
 ```shell
-kubectl create secret docker-secret \
+kubectl create secret docker-registry docker-secret \
   --docker-server=https://index.docker.io/v1/ \
   --docker-username=dockerhub-username \
   --docker-password=dockerhub-password-or-token \
