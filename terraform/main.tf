@@ -102,20 +102,20 @@ resource "helm_release" "ingress-nginx" {
   repository       = "https://kubernetes.github.io/ingress-nginx"
   chart            = "ingress-nginx"
 
-  set {
-    name = "tcp.9092"
-    value = "default/kafka:9092"
-  }
-
-  set {
-    name = "tcp.29092"
-    value = "default/kafka:29092"
-  }
-
-  set {
-    name = "tcp.5432"
-    value = "default/postgres:5432"
-  }
+  set = [
+    {
+      name = "tcp.9092"
+      value = "default/kafka:9092"
+    },
+    {
+      name = "tcp.29092"
+      value = "default/kafka:29092"
+    },
+    {
+      name = "tcp.5432"
+      value = "default/postgres:5432"
+    }
+  ]
 }
 
 # --- Azure Function Storage Account ---
