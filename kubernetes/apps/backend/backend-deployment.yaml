@@ -16,6 +16,8 @@ spec:
         app: backend
         space: userspace
     spec:
+      imagePullSecrets:
+        - name: docker-secret
       containers:
         - name: backend
           image: bazant.azurecr.io/backend:latest

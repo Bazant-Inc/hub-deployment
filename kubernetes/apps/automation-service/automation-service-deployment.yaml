@@ -16,6 +16,8 @@ spec:
         app: automation-service
         space: userspace
     spec:
+      imagePullSecrets:
+        - name: docker-secret
       containers:
         - name: automation-service
           image: bazant.azurecr.io/automation-service:latest
