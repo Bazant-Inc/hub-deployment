@@ -20,7 +20,7 @@ spec:
         - name: docker-secret
       containers:
         - name: backend
-          image: bazant.azurecr.io/backend:latest
+          image: bazantinc/bazant:backend-0.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

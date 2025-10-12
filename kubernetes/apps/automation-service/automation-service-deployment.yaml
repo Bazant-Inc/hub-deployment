@@ -20,10 +20,10 @@ spec:
         - name: docker-secret
       containers:
         - name: automation-service
-          image: bazant.azurecr.io/automation-service:latest
+          image: bazantinc/bazant:automation_service-0.1
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8000
+            - containerPort: 2137
           env:
             - name: CONFIG_SERVICE_URL
               valueFrom:
@@ -42,11 +42,32 @@ spec:
                   key: KAFKA_BOOTSTRAP_SERVERS
             - name: LOG_DIR
               value: "/logs"
-          volumeMounts:
-            - name: automation-terraform-state
-              mountPath: /app/terraform_state
-      volumes:
-        - name: automation-terraform-state
-          persistentVolumeClaim:
-            claimName: automation-service-pvc
+            - name: ARM_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: ARM_CLIENT_ID
+            - name: ARM_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: ARM_CLIENT_SECRET
+            - name: ARM_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: ARM_TENANT_ID
+            - name: ARM_SUBSCRIPTION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: ARM_SUBSCRIPTION_ID
+
+          # volumeMounts:
+          #   - name: automation-terraform-state
+          #     mountPath: /app/terraform_state
+      # volumes:
+      #   - name: automation-terraform-state
+      #     persistentVolumeClaim:
+      #       claimName: automation-service-pvc
       restartPolicy: Always

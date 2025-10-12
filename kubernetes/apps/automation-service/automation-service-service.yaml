@@ -7,6 +7,6 @@ spec:
     app: automation-service
   ports:
     - protocol: TCP
-      port: 8000
-      targetPort: 8000
+      port: 2137
+      targetPort: 2137
   type: ClusterIP
