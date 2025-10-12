@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: kafka
-          image: confluentinc/cp-kafka:latest
+          image: apache/kafka:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9092
@@ -42,6 +42,16 @@ spec:
               value: 1@kafka:9093
             - name: CLUSTER_ID
               value: MkU3OEVBNTcwNTJENDM2Qo
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+            - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
+              value: "0"
+            - name: KAFKA_NUM_PARTITIONS
+              value: "3"
           volumeMounts:
             - name: kafka-storage
               mountPath: /var/lib/kafka/data
