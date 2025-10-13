@@ -104,6 +104,10 @@ resource "helm_release" "ingress-nginx" {
 
   set = [
     {
+      name = "controller.service.externalTrafficPolicy"
+      value = "Local"
+    },
+    {
       name = "tcp.9092"
       value = "default/kafka:9092"
     },

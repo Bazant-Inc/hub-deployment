@@ -5,6 +5,7 @@ resources:
   - ../../apps/automation-service
   - ../../apps/backend
   - ../../apps/kafka
+  - ../../apps/kafka-ui
   - ../../apps/postgres
 patches:
   - path: configmap.yaml

@@ -21,7 +21,7 @@ spec:
       containers:
         - name: automation-service
           image: bazantinc/bazant:automation_service-0.1
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           ports:
             - containerPort: 2137
           env:
@@ -62,12 +62,4 @@ spec:
                 secretKeyRef:
                   name: azure-secret
                   key: ARM_SUBSCRIPTION_ID
-
-          # volumeMounts:
-          #   - name: automation-terraform-state
-          #     mountPath: /app/terraform_state
-      # volumes:
-      #   - name: automation-terraform-state
-      #     persistentVolumeClaim:
-      #       claimName: automation-service-pvc
       restartPolicy: Always
