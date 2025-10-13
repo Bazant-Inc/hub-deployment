@@ -7,6 +7,7 @@ resources:
   - ../../apps/kafka
   - ../../apps/kafka-ui
   - ../../apps/postgres
+  - http-ingress.yaml
 patches:
   - path: configmap.yaml
     target:

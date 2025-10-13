@@ -47,7 +47,7 @@ deployment.
 
 ## Deploying apps to Kubernetes
 
-Before you deploy, you need to add a secret:
+Before you deploy, you need to add a secret in order to be able to pull all images from the private docker registry:
 
 ```shell
 kubectl create secret generic service-secret \
@@ -55,27 +55,8 @@ kubectl create secret generic service-secret \
   --from-literal=POSTGRES_PASSWORD=postgres
 ```
 
-If you're doing it locally with minikube, you need to build all necessary non-public images and load them to minikube
-registry with `minikube load <image-tag>`.
-
-If you're deploying it to AKS, you need to add another secret for dockerhub login so that it's able to pull private
-images:
-
-```shell
-kubectl create secret docker-registry docker-secret \
-  --docker-server=https://index.docker.io/v1/ \
-  --docker-username=dockerhub-username \
-  --docker-password=dockerhub-password-or-token \
-  --docker-email=email@example.com
-```
-
-Then:
-
-1. Login to ACR with `az acr login --name <acr-name>`
-2. Tag any of your images you want to run in AKS - `docker tag <image>:<tag> <acr-name>/<image>:<label>`, then push it
-   with `docker push <acr-name>/<image>:<tag>`
-
-After those steps, you can deploy all necessary apps/images with a single command. For local deployment with minikube:
+You also have to enter all empty secrets in the secrets.yaml file. After those steps, you can deploy all necessary
+apps/images with a single command. For local deployment with minikube:
 `kubectl apply -f /env/local`. For AKS deployment: `kubectl apply -f /env/azure`.
 
 ## Clearing
