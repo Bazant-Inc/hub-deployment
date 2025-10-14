@@ -50,9 +50,11 @@ deployment.
 Before you deploy, you need to add a secret in order to be able to pull all images from the private docker registry:
 
 ```shell
-kubectl create secret generic service-secret \
-  --from-literal=POSTGRES_USER=postgres \
-  --from-literal=POSTGRES_PASSWORD=postgres
+kubectl create secret docker-registry docker-secret \
+  --docker-server=https://index.docker.io/v1/ \
+  --docker-username=dockerhub-username \
+  --docker-password=dockerhub-password-or-token \
+  --docker-email=email@example.com
 ```
 
 You also have to enter all empty secrets in the secrets.yaml file. After those steps, you can deploy all necessary
