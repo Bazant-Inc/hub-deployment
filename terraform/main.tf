@@ -149,6 +149,10 @@ resource "azurerm_cosmosdb_account" "cosmosdb" {
     name = "EnableServerless"
   }
 
+  capabilities {
+    name = "EnableMongo"
+  }
+
   consistency_policy {
     consistency_level = "Session"
   }
@@ -216,6 +220,18 @@ resource "azurerm_service_plan" "service-plan" {
 
 resource "azurerm_storage_container" "storage-container" {
   name                  = var.storage_container_name
+  storage_account_id    = azurerm_storage_account.function_storage.id
+  container_access_type = "private"
+}
+
+resource "azurerm_storage_container" "tfstate-container" {
+  name                  = "tfstate"
+  storage_account_id    = azurerm_storage_account.function_storage.id
+  container_access_type = "private"
+}
+
+resource "azurerm_storage_container" "spoke-container" {
+  name                  = "spoke"
   storage_account_id    = azurerm_storage_account.function_storage.id
   container_access_type = "private"
 }

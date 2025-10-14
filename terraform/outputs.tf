@@ -1,3 +1,18 @@
+output "hub_vnet_name" {
+  value = azurerm_virtual_network.vnet.name
+}
+
+output "hub_vnet_id" {
+  value = azurerm_virtual_network.vnet.id
+}
+
+output "hub_location" {
+  value = azurerm_resource_group.rg.location
+}
+
+output "acr_id" {
+  value = azurerm_container_registry.acr.id
+}
 output "resource_group_name" {
   value = azurerm_resource_group.rg.name
 }
