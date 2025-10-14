@@ -33,7 +33,7 @@ Then run `func` to ensure everything works properly.
 
 ## Steps (minikube)
 
-```bash
+```shell
 minikube start
 minikube addons enable dashboard
 minikube addons enable registry
@@ -41,8 +41,12 @@ minikube addons enable registry
 
 ## Deploying to the running function app
 
-Go to configuration-service repository and run `func azure functionapp publish bazant-function`. If the command lists
-all functions with the URLs, then everything went well. You can later put the base URL in the configmap for the Azure
+Go to configuration-service repository and run these commands:
+```shell
+npm i
+npm run publish -- <func-name>
+```
+If the command lists all functions with the URLs, then everything went well. You can later put the base URL in the configmap for the Azure
 deployment.
 
 ## Deploying apps to Kubernetes
