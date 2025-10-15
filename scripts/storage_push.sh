@@ -7,7 +7,7 @@ function storage_push_files() {
   AZURE_ACC_NAME=$2
 
   # push tfstate to tfstate container
-  az storage blob upload --account-name "$AZURE_ACC_NAME" -f ../terraform.tfstate -c tfstate -n hub.terraform.tfstate
+  az storage blob upload --account-name "$AZURE_ACC_NAME" -f terraform/terraform.tfstate -c tfstate -n hub.terraform.tfstate
 
   # pull ansible repo
   git clone -q --depth 1 "https://github.com/Bazant-Inc/ansible" "$TMP_DIR"/ansible-repo
