@@ -247,12 +247,14 @@ resource "azurerm_function_app_flex_consumption" "function_app" {
   resource_group_name = azurerm_resource_group.rg.name
 
   runtime_name                = "node"
-  runtime_version             = "20"
+  runtime_version             = "22"
   service_plan_id             = azurerm_service_plan.service-plan.id
   storage_authentication_type = "StorageAccountConnectionString"
   storage_container_endpoint  = "${azurerm_storage_account.function_storage.primary_blob_endpoint}${azurerm_storage_container.storage-container.name}"
   storage_container_type      = "blobContainer"
   storage_access_key          = azurerm_storage_account.function_storage.primary_access_key
+  public_network_access_enabled = false
+  virtual_network_subnet_id = azurerm_virtual_network.vnet.id
 
   app_settings = {
     "AzureWebJobsStorage"                   = azurerm_storage_account.function_storage.primary_connection_string
