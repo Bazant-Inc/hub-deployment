@@ -17,6 +17,9 @@ Two directories
 You also need Azure Function Core Tools - to get them you need to run `npm install -g azure-functions-core-tools@4`.
 Then run `func` to ensure everything works properly.
 
+## Automatically steps (script)
+Remember to have one empty line in .env!!
+
 ## Steps (Azure infrastructure)
 
 1. Make sure you're logged in to Azure CLI - `az login`

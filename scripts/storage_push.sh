@@ -18,4 +18,4 @@ function storage_push_files() {
   az storage blob upload-batch --account-name "$AZURE_ACC_NAME" -s "$TMP_DIR"/ansible-repo/master -d spoke --destination-path master
 }
 
-storage_push_files "$1" "$2"
+# storage_push_files "$1" "$2"

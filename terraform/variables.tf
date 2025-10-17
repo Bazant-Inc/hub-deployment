@@ -1,13 +1,13 @@
 variable "subscription_id" {
   type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default     = "62f5f523-4ada-4249-8bc3-4564ef6ecdd9"
+  default     = "525e1271-305c-457f-84b0-93ba16724bbe"
 }
 
-variable "resource_group_name_prefix" {
+variable "resource_group_name" {
   type        = string
-  description = "A prefix for the resource group name."
-  default     = "bazant-hub"
+  description = "Resource group name."
+  default     = "bazant-rg"
 }
 
 variable "location" {
@@ -25,7 +25,7 @@ variable "aks_cluster_name" {
 variable "acr_name" {
   type        = string
   description = "Unique name to ACR (it will be in domain url)."
-  default     = "devbazantolej"
+  default     = "acr-bazant"
 }
 
 variable "kubernetes_version" {
