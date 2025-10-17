@@ -34,7 +34,7 @@ fi
 
 # ----------------------------------------------------
 
-echo "Load variables from .env ..."
+echo "Loading variables from env ..."
 ENV_FILE=".env"
 
 if [[ ! -f "$ENV_FILE" ]]; then
@@ -55,14 +55,14 @@ while IFS= read -r line; do
     export "$line"
 done < "$ENV_FILE"
 
-echo "Check if variables are set..."
+echo "Checking if variables are set in env file..."
 if ! check_vars "DOCKER_USERNAME" "DOCKER_EMAIL" "DOCKER_PASSWORD"; then
   echo "One or more required variables are missing. Exiting."
   exit 1
 fi
 echo "Variables set"
 
-echo "Check if secrets are set..."
+echo "Checking if secrets are set in secrets.yml file..."
 if ! check_secrets; then
   echo "Some secrets are not set"
   exit 1
@@ -72,8 +72,8 @@ echo "Secrets set"
 # ----------------------------------------------------
 
 echo "Creating temp dir"
-temp_dir=$(mktemp -d ./tmp.XXXXXX)
-trap 'echo "Script exiting. Cleaning up temp directory..."; rm -rf "$temp_dir"' EXIT
+TEMP_DIR=$(mktemp -d ./tmp.XXXXXX)
+trap 'echo "Script exiting. Cleaning up temp directory..."; rm -rf "$TEMP_DIR"' EXIT
 
 # ----------------------------------------------------
 
@@ -119,7 +119,6 @@ else
 fi
 
 echo "Target subscription id: $selected_sub_id"
-echo "Displaying plan for terraform"
 sed -i '/variable "subscription_id"/,/\}/s/^\(\s*default\s*=\s*\)".*"/\1"'"$selected_sub_id"'"/' ./terraform/variables.tf
 
 # ----------------------------------------------------
@@ -149,7 +148,8 @@ resource_group=$(echo "var.resource_group_name" | terraform console | tr -d '"')
 aks_cluster_name=$(echo "var.aks_cluster_name" | terraform console | tr -d '"')
 az aks get-credentials --resource-group $resource_group --name $aks_cluster_name
 
-echo "Creating secrets in Kubernetes..."
+
+echo "Creating docker secrets in Kubernetes..."
 kubectl create secret docker-registry docker-secret \
   "--docker-server=https://index.docker.io/v1/" \
   "--docker-username=$DOCKER_USERNAME" \
@@ -161,11 +161,14 @@ echo "Docker - ok"
 echo "Running Kubernetes cluster..."
 kubectl apply -f /env/azure.
 
-# Setup function
-# - Clone repo
-# - npm i
-# - run func to function deploy
+# ----------------------------------------------------
 
-storage_acc_name=$(echo "var.storage_account_name" | terraform console | tr -d '"')
-# Uplodat hub & spoke files(those from repo) to storage account
-# Insert tfstate & spoke into CosmoDB
+echo "Deploying Azure Function..."
+function_name=$(echo "var.function_app_name" | terraform console | tr -d '"') #TODO: move to func
+deploy_config_service $TEMP_DIR $function_name
+
+echo "Uploading necessary files to Storage Account..."
+storage_acc_name=$(echo "var.storage_account_name" | terraform console | tr -d '"') #TODO: move to func
+storage_push_files $TEMP_DIR $storage_acc_name
+
+echo "Finished"

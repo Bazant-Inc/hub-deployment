@@ -1,7 +1,5 @@
 #!/bin/bash
 
-set -e
-
 function storage_push_files() {
   TMP_DIR=$1
   AZURE_ACC_NAME=$2

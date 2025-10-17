@@ -1,7 +1,5 @@
 #!/bin/bash
 
-set -e
-
 function deploy_config_service() {
   TMP_DIR=$1
   FUNCTION_NAME=$2
@@ -14,4 +12,4 @@ function deploy_config_service() {
   npm run publish --prefix "$TMP_DIR"/config-service -- "$FUNCTION_NAME"
 }
 
-deploy_config_service "$1" "$2"
+# deploy_config_service "$1" "$2"
