@@ -1,15 +1,22 @@
 #!/bin/bash
 
-function deploy_config_service() {
-  TMP_DIR=$1
-  FUNCTION_NAME=$2
+set -e
 
-  git clone -q --depth 1 "https://github.com/Bazant-Inc/configuration-service" "$TMP_DIR"/config-service
-  rm -rf "$TMP_DIR"/config-service/.git
+deploy_config_service() {
+  local tmp_dir=$1
+  local function_name=$2
 
-  npm i --prefix "$TMP_DIR"/config-service
+  git clone -q --depth 1 "https://github.com/Bazant-Inc/configuration-service" "$tmp_dir"/config-service
 
-  npm run publish --prefix "$TMP_DIR"/config-service -- "$FUNCTION_NAME"
+  (
+    cd "$tmp_dir"/config-service || exit 1
+
+    rm -rf .git
+
+    npm i
+
+    FUNCTION_APP_NAME="$function_name" npm run publish
+  )
 }
 
 # deploy_config_service "$1" "$2"

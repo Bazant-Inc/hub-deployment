@@ -2,15 +2,17 @@
 
 set -e
 
-SCRIPTS_DIR="./scripts"
+scripts_dir="./scripts"
 
-echo "Loading all helper functions from $SCRIPTS_DIR..."
-for f in "$SCRIPTS_DIR"/*.sh; do
+echo "Loading all helper functions from $scripts_dir..."
+for f in "$scripts_dir"/*.sh; do
   if [[ -f "$f" ]]; then
     echo "Sourcing $f..."
     source "$f"
   fi
 done
+
+echo ""
 
 # ----------------------------------------------------
 
@@ -32,30 +34,37 @@ then
     exit 1
 fi
 
-# ----------------------------------------------------
-
-echo "Loading variables from env ..."
-ENV_FILE=".env"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-    echo "Error: .env file not found at $ENV_FILE" >&2
+if ! command -v func >/dev/null 2>&1
+then
+    echo "Azure Function Core Tools could not be found"
     exit 1
 fi
 
 # ----------------------------------------------------
 
-echo "Loading variables from $ENV_FILE..."
+env_file=".env"
+echo "Sourcing $env_file file..."
+
+if [[ ! -f "$env_file" ]]; then
+    echo "Error: env file not found at $env_file" >&2
+    exit 1
+fi
+
+# ----------------------------------------------------
+
+echo "Loading variables from $env_file..."
 while IFS= read -r line; do
 
     if [[ -z "$line" || "$line" =~ ^\s*# ]]; then
-        echo $line
+        echo "$line"
         continue
     fi
     
+    # shellcheck disable=SC2163
     export "$line"
-done < "$ENV_FILE"
+done < "$env_file"
 
-echo "Checking if variables are set in env file..."
+echo "Checking if variables are set in $env_file..."
 if ! check_vars "DOCKER_USERNAME" "DOCKER_EMAIL" "DOCKER_PASSWORD"; then
   echo "One or more required variables are missing. Exiting."
   exit 1
@@ -68,12 +77,14 @@ if ! check_secrets; then
   exit 1
 fi
 echo "Secrets set"
+echo ""
 
 # ----------------------------------------------------
 
 echo "Creating temp dir"
-TEMP_DIR=$(mktemp -d ./tmp.XXXXXX)
-trap 'echo "Script exiting. Cleaning up temp directory..."; rm -rf "$TEMP_DIR"' EXIT
+temp_dir=$(mktemp -d ./tmp.XXXXXX)
+trap 'echo "Script exiting. Cleaning up temp directory..."; rm -rf "$temp_dir"' EXIT SIGINT SIGHUP SIGTERM
+echo ""
 
 # ----------------------------------------------------
 
@@ -107,7 +118,7 @@ else
     done
 
     while true; do
-        read -p "Enter number (1-$num_subscriptions): " choice
+        read -rp "Enter number (1-$num_subscriptions): " choice
         if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "$num_subscriptions" ]; then
             selected_index=$((choice - 1))
             selected_sub_id="${subscription_ids[$selected_index]}"
@@ -120,33 +131,28 @@ fi
 
 echo "Target subscription id: $selected_sub_id"
 sed -i '/variable "subscription_id"/,/\}/s/^\(\s*default\s*=\s*\)".*"/\1"'"$selected_sub_id"'"/' ./terraform/variables.tf
+echo ""
 
 # ----------------------------------------------------
 
-echo "Displaying plan for terraform"
 cd terraform
-terraform plan
-read -r run_terraform
 
-case "$run_terraform" in
-    [yY][eE][sS]|[yY]|[oO][kK])
-        echo "✅ OK, proceeding..."
-        ;;
-    *)
-        echo "Operation cancelled, exiting..."
-        exit 1
-        ;;
-esac
+if [ ! -d ".terraform" ]; then
+  echo "'.terraform' directory not found. Running terraform init..."
+  terraform init
+fi
 
-echo "Creating infrastructure..."
+echo "Applying terraform changes..."
 terraform apply
+echo ""
+cd ..
 
 # ----------------------------------------------------
 
 echo "Connecting to Kubernetes cluster..."
-resource_group=$(echo "var.resource_group_name" | terraform console | tr -d '"')
-aks_cluster_name=$(echo "var.aks_cluster_name" | terraform console | tr -d '"')
-az aks get-credentials --resource-group $resource_group --name $aks_cluster_name
+resource_group=$(get_tf_var "resource_group_name")
+aks_cluster_name=$(get_tf_var "aks_cluster_name")
+az aks get-credentials --resource-group "$resource_group" --name "$aks_cluster_name"
 
 
 echo "Creating docker secrets in Kubernetes..."
@@ -158,17 +164,21 @@ kubectl create secret docker-registry docker-secret \
 echo "Docker - ok"
 
 
-echo "Running Kubernetes cluster..."
-kubectl apply -f /env/azure.
+echo "Setting up Kubernetes cluster..."
+cd kubernetes
+kubectl apply -k env/azure
+cd ..
+echo ""
 
 # ----------------------------------------------------
 
 echo "Deploying Azure Function..."
-function_name=$(echo "var.function_app_name" | terraform console | tr -d '"') #TODO: move to func
-deploy_config_service $TEMP_DIR $function_name
+function_name=$(get_tf_var "function_app_name")
+deploy_config_service "$temp_dir" "$function_name"
 
 echo "Uploading necessary files to Storage Account..."
-storage_acc_name=$(echo "var.storage_account_name" | terraform console | tr -d '"') #TODO: move to func
-storage_push_files $TEMP_DIR $storage_acc_name
+storage_acc_name=$(get_tf_var "storage_account_name")
+storage_push_files "$temp_dir" "$storage_acc_name"
 
+echo ""
 echo "Finished"
