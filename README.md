@@ -49,19 +49,29 @@ az ad sp delete --id ""
 
 1. Fill .env file (**Remember to have one empty line in .env!!**)
 2. Fill kubernetes/apps/secrets.yaml file
-3. Give proper permissions to script
+3. Set properly config service address in kubernetes/env/azure/configmap.yaml
+4. Give proper permissions to script
 ```bash
 chmod +x deploy.sh
 ```
-4. Run script
+5. Run script
 ```bash
 ./deploy.sh
 ```
-5. Insert documents to CosmoDB
+6. Insert documents to CosmoDB
 ```json
-
+{
+  "container_name": "tfstate",
+  "account_name": "<name>",
+  "sas_token": ""
+}
 ```
 ```json
+{
+  "container_name": "spoke",
+  "account_name": "<name>",
+  "sas_token": ""
+}
 ```
 
 
