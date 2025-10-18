@@ -17,6 +17,33 @@ Two directories
 You also need Azure Function Core Tools - to get them you need to run `npm install -g azure-functions-core-tools@4`.
 Then run `func` to ensure everything works properly.
 
+## Azure ServicePrincipal commands
+```bash
+az ad sp create-for-rbac \
+    --name "AutomationServicePrincipal" \
+    --role Contributor \
+    --scopes /subscriptions/<SUBSCRIPTION_ID>
+```
+
+Pipe to delete old ones
+```bash
+az ad sp list --display-name "AutomationServicePrincipal" --query "[].appId" --output tsv | xargs -I {} az ad sp delete --id {}
+```
+
+Show all with that name
+```bash
+az ad sp list --display-name "AutomationServicePrincipal" --query "[].appId" --output tsv
+```
+
+Reset
+```bash
+az ad sp credential reset --id "<id-placeholder>"
+```
+Delete
+```bash
+az ad sp delete --id ""
+```
+
 ## Automatically steps (script)
 
 
@@ -29,6 +56,12 @@ chmod +x deploy.sh
 4. Run script
 ```bash
 ./deploy.sh
+```
+5. Insert documents to CosmoDB
+```json
+
+```
+```json
 ```
 
 

@@ -20,7 +20,7 @@ spec:
         - name: docker-secret
       containers:
         - name: automation-service
-          image: bazantinc/bazant:automation_service-0.1
+          image: bazantinc/bazant:automation_service-0.2
           imagePullPolicy: Always
           ports:
             - containerPort: 2137
