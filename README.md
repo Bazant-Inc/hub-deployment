@@ -18,7 +18,19 @@ You also need Azure Function Core Tools - to get them you need to run `npm insta
 Then run `func` to ensure everything works properly.
 
 ## Automatically steps (script)
-Remember to have one empty line in .env!!
+
+
+1. Fill .env file (**Remember to have one empty line in .env!!**)
+2. Fill kubernetes/apps/secrets.yaml file
+3. Give proper permissions to script
+```bash
+chmod +x deploy.sh
+```
+4. Run script
+```bash
+./deploy.sh
+```
+
 
 ## Steps (Azure infrastructure)
 
