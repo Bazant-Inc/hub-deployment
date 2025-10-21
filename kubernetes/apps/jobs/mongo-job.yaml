@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mongo-job
+spec:
+  template:
+    spec:
+      containers:
+        - name: mongo-runner
+          image: bazantinc/bazant:mongo-job-0.1
+          imagePullPolicy: Always
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: MONGO_URI
+            - name: STORAGE_ACC
+              valueFrom:
+                secretKeyRef:
+                  name: azure-secret
+                  key: STORAGE_ACC
+      restartPolicy: Never
+  backoffLimit: 5

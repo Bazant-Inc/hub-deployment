@@ -149,6 +149,19 @@ cd ..
 
 # ----------------------------------------------------
 
+mongo_conn_str=$(get_tf_output "mongo_connection_str")
+storage_acc_name=$(get_tf_var "storage_account_name")
+
+replace_kube_env "apps/secrets.yaml" "MONGO_URI" "$mongo_conn_str"
+replace_kube_env "apps/secrets.yaml" "STORAGE_ACC" "$storage_acc_name"
+
+# ----------------------------------------------------
+
+docker build -t bazantinc/bazant:mongo-job jobs/mongo-job
+docker push bazantinc/bazant:mongo-job
+
+# ----------------------------------------------------
+
 echo "Connecting to Kubernetes cluster..."
 resource_group=$(get_tf_var "resource_group_name")
 aks_cluster_name=$(get_tf_var "aks_cluster_name")
@@ -177,7 +190,6 @@ function_name=$(get_tf_var "function_app_name")
 deploy_config_service "$temp_dir" "$function_name"
 
 echo "Uploading necessary files to Storage Account..."
-storage_acc_name=$(get_tf_var "storage_account_name")
 storage_push_files "$temp_dir" "$storage_acc_name"
 
 echo ""
