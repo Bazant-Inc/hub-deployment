@@ -5,20 +5,22 @@ metadata:
 spec:
   template:
     spec:
+      imagePullSecrets:
+        - name: docker-secret
       containers:
         - name: mongo-runner
-          image: bazantinc/bazant:mongo-job-0.1
+          image: bazantinc/bazant:mongo-job
           imagePullPolicy: Always
           env:
             - name: MONGO_URI
               valueFrom:
                 secretKeyRef:
-                  name: azure-secret
+                  name: mongo-secret
                   key: MONGO_URI
             - name: STORAGE_ACC
               valueFrom:
                 secretKeyRef:
-                  name: azure-secret
+                  name: mongo-secret
                   key: STORAGE_ACC
       restartPolicy: Never
   backoffLimit: 5

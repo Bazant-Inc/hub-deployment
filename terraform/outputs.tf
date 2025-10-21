@@ -42,4 +42,5 @@ output "function_app_hostname" {
 
 output "mongo_connection_str" {
   value = azurerm_cosmosdb_account.cosmosdb.primary_mongodb_connection_string
+  sensitive = true
 }

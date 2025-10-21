@@ -49,7 +49,7 @@ get_tf_output() {
     return 1
   fi
 
-  echo terraform -chdir="$tf_dir" output "$var_key" | tr -d '"'
+  terraform -chdir="$tf_dir" output -raw "$var_key"
 }
 
 replace_kube_env() {
@@ -57,9 +57,16 @@ replace_kube_env() {
   local env_name="$2"
   local env_value="$3"
 
+  local escaped_env_value=$(escape_for_sed "$env_value")
+
   cd kubernetes
-  sed -i "s#$env_name: \"\"#$env_name: \"$env_value\"#" "$kube_file"
+
+  sed -i -E "s#(^.*\b$env_name\b\s*:\s*\").*(\".*$)#\1$escaped_env_value\2#" "$kube_file"
 
   echo "Updated $env_name in kubernetes/$kube_file"
   cd ..
+}
+
+escape_for_sed() {
+  printf '%s\n' "$1" | sed -e 's/[&#\\]/\\&/g'
 }

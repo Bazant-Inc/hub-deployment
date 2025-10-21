@@ -1,7 +1,7 @@
 variable "subscription_id" {
   type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default     = "525e1271-305c-457f-84b0-93ba16724bbe"
+  default     = "776b9643-929d-44e7-a75b-2250dd71f98d"
 }
 
 variable "resource_group_name" {
@@ -25,7 +25,7 @@ variable "aks_cluster_name" {
 variable "acr_name" {
   type        = string
   description = "Unique name to ACR (it will be in domain url)."
-  default     = "acr-bazant"
+  default     = "bazant"
 }
 
 variable "kubernetes_version" {
@@ -49,13 +49,13 @@ variable "system_node_count" {
 variable "function_app_name" {
   type        = string
   description = "Globally unique name for the Azure Function App"
-  default     = "devbazant-function"
+  default     = "bazant-function"
 }
 
 variable "storage_account_name" {
   type        = string
   description = "Globally unique name for the Storage Account"
-  default     = "devbazantfuncstorage"
+  default     = "bazantfuncstorage"
 }
 
 variable "cosmosdb_account_name" {

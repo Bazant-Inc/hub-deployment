@@ -59,7 +59,7 @@ while IFS= read -r line; do
         echo "$line"
         continue
     fi
-    
+
     # shellcheck disable=SC2163
     export "$line"
 done < "$env_file"
@@ -153,8 +153,8 @@ mongo_conn_str=$(get_tf_output "mongo_connection_str")
 storage_acc_name=$(get_tf_var "storage_account_name")
 
 sas_end=$(date -u -d "1 year" '+%Y-%m-%dT%H:%MZ')
-tfstate_sas=$(az storage container generate-sas -n tfstate --permissions r --expiry "$sas_end" -o tsv)
-spoke_sas=$(az storage container generate-sas -n spoke --permissions r --expiry "$sas_end" -o tsv)
+tfstate_sas=$(az storage container generate-sas -n tfstate --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
+spoke_sas=$(az storage container generate-sas -n spoke --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
 
 replace_kube_env "apps/secrets.yaml" "MONGO_URI" "$mongo_conn_str"
 replace_kube_env "apps/secrets.yaml" "STORAGE_ACC" "$storage_acc_name"
