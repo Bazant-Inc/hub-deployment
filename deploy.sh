@@ -156,13 +156,18 @@ sas_end=$(date -u -d "1 year" '+%Y-%m-%dT%H:%MZ')
 tfstate_sas=$(az storage container generate-sas -n tfstate --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
 spoke_sas=$(az storage container generate-sas -n spoke --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
 
+echo "Generated SAS tokens for storage containers"
+
+echo "Populating Mongo/storage k8s secrets..."
 replace_kube_env "apps/secrets.yaml" "MONGO_URI" "$mongo_conn_str"
 replace_kube_env "apps/secrets.yaml" "STORAGE_ACC" "$storage_acc_name"
 replace_kube_env "apps/secrets.yaml" "TFSTATE_SAS" "$tfstate_sas"
 replace_kube_env "apps/secrets.yaml" "SPOKE_SAS" "$spoke_sas"
+echo "Secrets populated!"
 
 # ----------------------------------------------------
 
+echo "Building and pushing mongo-job container..."
 docker build -t bazantinc/bazant:mongo-job jobs/mongo-job
 docker push bazantinc/bazant:mongo-job
 
