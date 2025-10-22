@@ -39,3 +39,8 @@ output "function_app_name" {
 output "function_app_hostname" {
   value = azurerm_function_app_flex_consumption.function_app.default_hostname
 }
+
+output "mongo_connection_str" {
+  value = azurerm_cosmosdb_account.cosmosdb.primary_mongodb_connection_string
+  sensitive = true
+}

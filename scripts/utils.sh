@@ -39,3 +39,34 @@ get_tf_var() {
 
   echo "var.$var_key" | terraform -chdir="$tf_dir" console | tr -d '"'
 }
+
+get_tf_output() {
+  local var_key="$1"
+  local tf_dir="${2:-terraform}"
+
+  if [[ -z "$var_key" ]]; then
+    echo "Error: No variable key provided." >&2
+    return 1
+  fi
+
+  terraform -chdir="$tf_dir" output -raw "$var_key"
+}
+
+replace_kube_env() {
+  local kube_file="$1"
+  local env_name="$2"
+  local env_value="$3"
+
+  local escaped_env_value=$(escape_for_sed "$env_value")
+
+  cd kubernetes
+
+  sed -i -E "s#(^.*\b$env_name\b\s*:\s*\").*(\".*$)#\1$escaped_env_value\2#" "$kube_file"
+
+  echo "Updated $env_name in kubernetes/$kube_file"
+  cd ..
+}
+
+escape_for_sed() {
+  printf '%s\n' "$1" | sed -e 's/[&#\\]/\\&/g'
+}

@@ -17,6 +17,8 @@ Two directories
 You also need Azure Function Core Tools - to get them you need to run `npm install -g azure-functions-core-tools@4`.
 Then run `func` to ensure everything works properly.
 
+Finally, you also need to be logged in to a correct docker account to access the docker repository (docker login)
+
 ## Azure ServicePrincipal commands
 ```bash
 az ad sp create-for-rbac \
