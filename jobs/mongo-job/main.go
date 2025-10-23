@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"time"
@@ -17,16 +18,31 @@ type StorageContainer struct {
 	SASToken      string `bson:"sas_token"`
 }
 
+func (s StorageContainer) String() string {
+	sasTokenString := ""
+	if s.SASToken == "" {
+		sasTokenString = "EMPTY"
+	} else {
+		sasTokenString = "SENSITIVE"
+	}
+
+	return fmt.Sprintf("{ContainerName:%s AccountName:%s SasToken:%s}", s.ContainerName, s.AccountName, sasTokenString)
+}
+
 func main() {
 	uri := os.Getenv("MONGO_URI")
 	if uri == "" {
 		log.Fatalf("'MONGO_URI' env not set!")
 	}
 
+	log.Printf("Connecting to MongoDB at %s\n", uri)
+
 	accountName := os.Getenv("STORAGE_ACC")
 	if accountName == "" {
 		log.Fatalf("'STORAGE_ACC' env not set!")
 	}
+
+	log.Printf("Storage account: %s\n", accountName)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -54,6 +70,8 @@ func main() {
 		{ContainerName: "tfstate", AccountName: accountName, SASToken: os.Getenv("TFSTATE_SAS")},
 		{ContainerName: "spoke", AccountName: accountName, SASToken: os.Getenv("SPOKE_SAS")},
 	}
+
+	log.Printf("Inserting containers: %v\n", containersToInsert)
 
 	collection := client.Database("config-service").Collection("storage_containers")
 
