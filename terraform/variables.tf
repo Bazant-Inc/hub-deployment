@@ -1,7 +1,7 @@
 variable "subscription_id" {
   type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default     = "776b9643-929d-44e7-a75b-2250dd71f98d"
+  default     = "<sub_id>"
 }
 
 variable "resource_group_name" {
@@ -49,7 +49,7 @@ variable "system_node_count" {
 variable "function_app_name" {
   type        = string
   description = "Globally unique name for the Azure Function App"
-  default     = "bazant-function"
+  default     = "devbazantfuncfunctionne"
 }
 
 variable "storage_account_name" {

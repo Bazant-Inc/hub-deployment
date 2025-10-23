@@ -22,5 +22,15 @@ spec:
                 secretKeyRef:
                   name: mongo-secret
                   key: STORAGE_ACC
+            - name: TFSTATE_SAS
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: TFSTATE_SAS
+            - name: SPOKE_SAS
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: SPOKE_SAS
       restartPolicy: Never
   backoffLimit: 5
