@@ -229,19 +229,19 @@ resource "azurerm_service_plan" "service-plan" {
 resource "azurerm_storage_container" "storage-container" {
   name                  = var.storage_container_name
   storage_account_id    = azurerm_storage_account.function_storage.id
-  container_access_type = "private"
+  container_access_type = "container"
 }
 
 resource "azurerm_storage_container" "tfstate-container" {
   name                  = "tfstate"
   storage_account_id    = azurerm_storage_account.function_storage.id
-  container_access_type = "private"
+  container_access_type = "container"
 }
 
 resource "azurerm_storage_container" "spoke-container" {
   name                  = "spoke"
   storage_account_id    = azurerm_storage_account.function_storage.id
-  container_access_type = "private"
+  container_access_type = "container"
 }
 
 # --- Azure Function App (Flex Consumption Plan) ---

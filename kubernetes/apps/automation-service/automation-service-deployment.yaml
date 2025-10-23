@@ -20,7 +20,7 @@ spec:
         - name: docker-secret
       containers:
         - name: automation-service
-          image: bazantinc/bazant:automation_service-0.2
+          image: bazantinc/bazant:automation_service-0.3
           imagePullPolicy: Always
           ports:
             - containerPort: 2137
@@ -40,8 +40,6 @@ spec:
                 configMapKeyRef:
                   name: service-config
                   key: KAFKA_BOOTSTRAP_SERVERS
-            - name: LOG_DIR
-              value: "/logs"
             - name: ARM_CLIENT_ID
               valueFrom:
                 secretKeyRef:

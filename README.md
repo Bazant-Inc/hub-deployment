@@ -23,6 +23,12 @@ az ad sp create-for-rbac \
     --name "AutomationServicePrincipal" \
     --role Contributor \
     --scopes /subscriptions/<SUBSCRIPTION_ID>
+
+# Grant the permission to change permissions (needed for acr)
+az role assignment create \
+    --assignee-object-id "1c370deb-baa1-41de-a633-222a57c1ce18" \
+    --role "User Access Administrator" \
+    --scope "/subscriptions/$SUB_ID/resourceGroups/bazant-rg"
 ```
 
 Pipe to delete old ones
