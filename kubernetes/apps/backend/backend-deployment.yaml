@@ -20,7 +20,7 @@ spec:
         - name: docker-secret
       containers:
         - name: backend
-          image: bazantinc/bazant:backend-0.1
+          image: bazantinc/bazant:backend-0.2
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -50,4 +50,20 @@ spec:
                 configMapKeyRef:
                   name: service-config
                   key: CONFIG_SERVICE_URL
+          livenessProbe:
+            httpGet:
+              path: /api/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
       restartPolicy: Always
