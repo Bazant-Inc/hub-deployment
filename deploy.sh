@@ -42,6 +42,13 @@ fi
 
 # ----------------------------------------------------
 
+if ! docker info > /dev/null 2>&1; then
+    echo "Error: Docker is not running or you lack permissions." >&2
+    exit 1
+fi
+
+# ----------------------------------------------------
+
 env_file=".env"
 echo "Sourcing $env_file file..."
 
