@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: acr-builder-config
+data:
+  config.json: |-
+    {
+      "registryName": "bazantacr.azurecr.io",
+      "buildTempDir": "/tmp",
+      "repositories": [
+        {
+          "gitUrl": "https://github.com/Bazant-Inc/orchestrator.git",
+          "imageName": "orchestrator",
+          "tag": "latest",
+          "buildContextPath": "."
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: acr-builder-sa
+  annotations:
+    azure.workload.identity/client-id: "3d43c0e8-6d17-499e-bafe-7a7da8727521"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: acr-builder-job
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      imagePullSecrets:
+        - name: docker-secret
+      serviceAccountName: acr-builder-sa
+      containers:
+      - name: acr-builder
+        image: bazantinc/bazant:acr-job
+        imagePullPolicy: Always
+
+        # command: ["/bin/sh", "-c"] # debug
+        # args: ["sleep infinity"] # debug
+
+        volumeMounts:
+        - name: config-volume
+          mountPath: /config
+        env:
+        - name: GH_TOKEN
+          valueFrom:
+            secretKeyRef:
+                name: gh-org-secret
+                key: GH_TOKEN
+      volumes:
+      - name: config-volume
+        configMap:
+          name: acr-builder-config
+      restartPolicy: Never
+  backoffLimit: 1

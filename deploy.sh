@@ -57,8 +57,6 @@ if [[ ! -f "$env_file" ]]; then
     exit 1
 fi
 
-# ----------------------------------------------------
-
 echo "Loading variables from $env_file..."
 while IFS= read -r line; do
 
@@ -156,6 +154,52 @@ cd ..
 
 # ----------------------------------------------------
 
+echo "Filling ConfigMap with necessary values..."
+acr_login_server=$(get_tf_output "acr_login_server")
+config_service_url=$(get_tf_output "function_app_hostname")
+rg_name=$(get_tf_output "resource_group_name")
+aks_cluster_name=$(get_tf_output "aks_cluster_name")
+# builder_mgid=$(get_tf_output "builder_identity_client_id")
+
+replace_kube_env "env/azure/configmap.yaml" "ACR_LOGIN_SERVER" "$acr_login_server"
+replace_kube_env "env/azure/configmap.yaml" "CONFIG_SERVICE_URL" "$config_service_url"
+
+# ----------------------------------------------------
+# !! This section is still not properly working !!
+
+# echo "Filling acr-job with acr name values..."
+# sed -E -i "s|(\"registryName\":\s*\").*(\")|\1${acr_login_server}\2|" kubernetes/apps/jobs/acr-job.yaml
+# sed -E -i "s|(azure.workload.identity/client-id:\s*\").*(\")|\1${builder_mgid}\2|" kubernetes/apps/jobs/acr-job.yaml
+# sed -E -i "s|(image:\s*)[^/]+(/acr-builder-job:latest)|\1${acr_login_server}\2|" kubernetes/apps/jobs/acr-job.yaml
+
+# echo "Creating federation link of builder-id to AKS..."
+# aks_issuer=$(az aks show --resource-group $rg_name --name $aks_cluster_name --query "oidcIssuerProfile.issuerUrl" --output tsv)
+
+# az identity federated-credential create \
+#   --name "k8s-builder-federation" \
+#   --identity-name "k8s-builder-identity" \
+#   --resource-group "$rg_name" \
+#   --issuer "$aks_issuer" \
+#   --subject "system:serviceaccount:default:acr-builder-sa" \
+#   --audience "api://AzureADTokenExchange"
+
+# ----------------------------------------------------
+
+# echo "Building and pushing acr-job image to ACR..."
+# host_ip=$(curl ifconfig.me)
+# az acr network-rule add --name $acr_login_server --ip-address $host_ip
+# sleep 3
+# az acr login --name $acr_login_server
+# docker build -t $acr_login_server/acr-job:latest jobs/acr-job
+# docker push $acr_login_server/acr-job:latest
+# az acr network-rule remove --name $acr_login_server --ip-address $host_ip
+
+# Docker way
+# docker build -t bazantinc/bazant:acr-job jobs/acr-job
+# docker push bazantinc/bazant:acr-job
+
+# ----------------------------------------------------
+
 mongo_conn_str=$(get_tf_output "mongo_connection_str")
 storage_acc_name=$(get_tf_var "storage_account_name")
 
@@ -209,6 +253,13 @@ deploy_config_service "$temp_dir" "$function_name"
 
 echo "Uploading necessary files to Storage Account..."
 storage_push_files "$temp_dir" "$storage_acc_name"
+
+# ----------------------------------------------------
+
+echo "Pushing Orchestrator to ACR..."
+deploy_orchestrator_to_acr "$temp_dir" "$acr_login_server"
+
+# ----------------------------------------------------
 
 echo ""
 echo "Finished"

@@ -25,7 +25,7 @@ variable "aks_cluster_name" {
 variable "acr_name" {
   type        = string
   description = "Unique name to ACR (it will be in domain url)."
-  default     = "bazant"
+  default     = "bazantacr"
 }
 
 variable "kubernetes_version" {

@@ -20,7 +20,7 @@ spec:
         - name: docker-secret
       containers:
         - name: automation-service
-          image: bazantinc/bazant:automation_service-0.5
+          image: bazantinc/bazant:automation_service-0.6
           imagePullPolicy: Always
           ports:
             - containerPort: 2137
@@ -35,6 +35,11 @@ spec:
                 configMapKeyRef:
                   name: service-config
                   key: CONFIG_SERVICE_PORT
+            - name: ACR_LOGIN_SERVER
+              valueFrom:
+                configMapKeyRef:
+                  name: service-config
+                  key: ACR_LOGIN_SERVER
             - name: KAFKA_BOOTSTRAP_SERVERS
               valueFrom:
                 configMapKeyRef:

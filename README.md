@@ -19,12 +19,32 @@ Then run `func` to ensure everything works properly.
 
 Finally, you also need to be logged in to a correct docker account to access the docker repository (docker login)
 
+## Automatically deploymnet steps (script)
+
+1. Fill .env file (**Remember to have one empty line in .env!!**)
+2. Fill kubernetes/apps/secrets.yaml file
+3. Give proper permissions to script
+```bash
+chmod +x deploy.sh
+```
+4. Run script
+```bash
+./deploy.sh
+```
+
 ## Azure ServicePrincipal commands
 ```bash
 az ad sp create-for-rbac \
     --name "AutomationServicePrincipal" \
     --role Contributor \
     --scopes /subscriptions/<SUBSCRIPTION_ID>
+```
+Add role to assign roles (AcrPull)
+```bash
+az role assignment create \
+  --assignee <PASTE_THE_APP_ID_FROM_STEP_1> \
+  --role "User Access Administrator" \
+  --scope "/subscriptions/<SUBSCRIPTION_ID>"
 ```
 
 Pipe to delete old ones
@@ -44,36 +64,6 @@ az ad sp credential reset --id "<id-placeholder>"
 Delete
 ```bash
 az ad sp delete --id ""
-```
-
-## Automatically steps (script)
-
-
-1. Fill .env file (**Remember to have one empty line in .env!!**)
-2. Fill kubernetes/apps/secrets.yaml file
-3. Set properly config service address in kubernetes/env/azure/configmap.yaml
-4. Give proper permissions to script
-```bash
-chmod +x deploy.sh
-```
-5. Run script
-```bash
-./deploy.sh
-```
-6. Insert documents to CosmoDB
-```json
-{
-  "container_name": "tfstate",
-  "account_name": "<name>",
-  "sas_token": ""
-}
-```
-```json
-{
-  "container_name": "spoke",
-  "account_name": "<name>",
-  "sas_token": ""
-}
 ```
 
 
