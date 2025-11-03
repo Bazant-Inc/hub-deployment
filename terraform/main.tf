@@ -19,7 +19,8 @@ provider "azurerm" {
   subscription_id = var.subscription_id
 }
 
-# --- Azure Infrastructure with AKS ---
+
+# --- Azure Basic Infrastructure ---
 
 resource "azurerm_resource_group" "rg" {
   name     = var.resource_group_name
@@ -42,6 +43,82 @@ resource "azurerm_subnet" "aks_subnet" {
   address_prefixes     = ["10.0.1.0/24"]
 }
 
+# Subnet for Private Endpoints
+resource "azurerm_subnet" "privep_subnet" {
+  name                 = "private-endpoints-subnet"
+  resource_group_name  = azurerm_resource_group.rg.name
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = ["10.0.255.0/24"]
+}
+
+# Subnet for Agent Pools
+resource "azurerm_subnet" "agent_pool_subnet" {
+  name                 = "agent_pool_subnet"
+  resource_group_name  = azurerm_resource_group.rg.name
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = ["10.0.254.0/24"]
+}
+
+# Private DNS Zone
+resource "azurerm_private_dns_zone" "dns_zone" {
+  name                = "privatelink.azurecr.io"
+  resource_group_name = azurerm_resource_group.rg.name
+}
+
+# Private DNS Zone link to hub vnet
+resource "azurerm_private_dns_zone_virtual_network_link" "link_hub_vnet" {
+  name                  = "dns-link-to-hub-vnet"
+  resource_group_name   = azurerm_resource_group.rg.name
+  private_dns_zone_name = azurerm_private_dns_zone.dns_zone.name
+  virtual_network_id    = azurerm_virtual_network.vnet.id
+}
+
+
+# --- Azure Container Registry (ACR) ---
+
+resource "azurerm_container_registry" "acr" {
+  name                = var.acr_name
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+  sku                 = "Premium"
+  admin_enabled       = false
+  public_network_access_enabled = false
+}
+
+# Private Endpoint & assoc for the ACR
+resource "azurerm_private_endpoint" "pep" {
+  name                = "acr-private-endpoint"
+  location            = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+  subnet_id           = azurerm_subnet.privep_subnet.id
+
+  private_dns_zone_group {
+    name                 = "default"
+    private_dns_zone_ids = [azurerm_private_dns_zone.dns_zone.id]
+  }
+
+  private_service_connection {
+    name                           = "acr-privateserviceconnection"
+    is_manual_connection           = false
+    private_connection_resource_id = azurerm_container_registry.acr.id
+    
+    subresource_names              = ["registry"] 
+  }
+}
+
+resource "azurerm_container_registry_agent_pool" "main" {
+  name                      = "acr-agent-pool"
+  resource_group_name       = azurerm_resource_group.rg.name
+  container_registry_name   = azurerm_container_registry.acr.name
+  location                  = azurerm_resource_group.rg.location
+  virtual_network_subnet_id = azurerm_subnet.agent_pool_subnet.id
+  tier                      = "S1"
+  instance_count            = 1
+}
+
+
+# --- Azure AKS ---
+
 # Create the AKS cluster
 resource "azurerm_kubernetes_cluster" "aks_cluster" {
   name                = var.aks_cluster_name
@@ -56,6 +133,11 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
     vnet_subnet_id = azurerm_subnet.aks_subnet.id
   }
 
+  # --- CURRENTLY OFF --- 
+  # For builder job
+  # workload_identity_enabled = true
+  # oidc_issuer_enabled = true
+
   identity {
     type = "SystemAssigned"
   }
@@ -69,24 +151,42 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
   kubernetes_version = var.kubernetes_version
 }
 
-
-# --- Azure Container Registry (ACR) ---
-
-resource "azurerm_container_registry" "acr" {
-  name                = var.acr_name
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
-  sku                 = "Basic"
-  admin_enabled       = false
-}
-
-# --- AKS to ACR Integration ---
-
+# AKS to ACR Integration
 resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = azurerm_container_registry.acr.id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_kubernetes_cluster.aks_cluster.kubelet_identity[0].object_id
+  skip_service_principal_aad_check = true
 }
+
+# --- CURRENTLY OFF - START SECTION ---
+# # --- Managed Identity for builder job to push ---
+# resource "azurerm_user_assigned_identity" "builder_identity" {
+#   name                = "k8s-builder-identity"
+#   location            = azurerm_resource_group.rg.location
+#   resource_group_name = azurerm_resource_group.rg.name
+# }
+
+# # Grant AcrPush role to builder id
+# resource "azurerm_role_assignment" "acr_push_to_builder_identity" {
+#   scope                = azurerm_container_registry.acr.id
+#   role_definition_name = "AcrPush"
+#   principal_id         = azurerm_user_assigned_identity.builder_identity.principal_id
+# }
+
+# # Not sure if necessary
+# resource "azurerm_role_assignment" "acr_contrib_to_builder_identity" {
+#   scope                = azurerm_container_registry.acr.id
+#   role_definition_name = "Container Registry Tasks Contributor"
+#   principal_id         = azurerm_user_assigned_identity.builder_identity.principal_id
+# }
+# # Not sure if necessary
+# resource "azurerm_role_assignment" "acr_read_to_builder_identity" {
+#   scope                = azurerm_container_registry.acr.id
+#   role_definition_name = "Container Registry Repository Reader"
+#   principal_id         = azurerm_user_assigned_identity.builder_identity.principal_id
+# }
+# --- CURRENTLY OFF - END SECTION ---
 
 # --- Helm ---
 provider "helm" {
