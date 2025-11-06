@@ -15,15 +15,22 @@ spec:
       labels:
         app: backend
         space: userspace
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: "/actuator/prometheus"
     spec:
       imagePullSecrets:
         - name: docker-secret
       containers:
         - name: backend
-          image: bazantinc/bazant:backend-0.2
+          image: bazantinc/bazant:backend-0.3
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
+              name: api
+            - containerPort: 8081
+              name: metrics
           env:
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
               valueFrom:
@@ -52,16 +59,16 @@ spec:
                   key: CONFIG_SERVICE_URL
           livenessProbe:
             httpGet:
-              path: /api/actuator/health/liveness
-              port: 8080
+              path: /actuator/health/liveness
+              port: 8081
             initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /api/actuator/health/readiness
-              port: 8080
+              path: /actuator/health/readiness
+              port: 8081
             initialDelaySeconds: 45
             periodSeconds: 10
             timeoutSeconds: 5
