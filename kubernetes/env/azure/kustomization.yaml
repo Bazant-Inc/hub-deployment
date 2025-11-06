@@ -8,6 +8,7 @@ resources:
   - ../../apps/kafka-ui
   - ../../apps/postgres
   - ../../apps/jobs
+  - ../../apps/observability
   - http-ingress.yaml
 patches:
   - path: configmap.yaml
