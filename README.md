@@ -83,27 +83,17 @@ az ad sp delete --id ""
 
 ## Steps (minikube)
 
-```shell
+```bash
 minikube start
 minikube addons enable dashboard
 minikube addons enable registry
 ```
 
-## Deploying to the running function app
-
-Go to configuration-service repository and run these commands:
-```shell
-npm i
-npm run publish -- <func-name>
-```
-If the command lists all functions with the URLs, then everything went well. You can later put the base URL in the configmap for the Azure
-deployment.
-
 ## Deploying apps to Kubernetes
 
 Before you deploy, you need to add a secret in order to be able to pull all images from the private docker registry:
 
-```shell
+```bash
 kubectl create secret docker-registry docker-secret \
   --docker-server=https://index.docker.io/v1/ \
   --docker-username=dockerhub-username \
