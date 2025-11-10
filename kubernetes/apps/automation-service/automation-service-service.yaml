@@ -6,7 +6,12 @@ spec:
   selector:
     app: automation-service
   ports:
-    - protocol: TCP
-      port: 2137
-      targetPort: 2137
+    - name: api
+      protocol: TCP
+      port: 8000
+      targetPort: 8000
+    - name: metrics
+      protocol: TCP
+      port: 8001
+      targetPort: 8001
   type: ClusterIP

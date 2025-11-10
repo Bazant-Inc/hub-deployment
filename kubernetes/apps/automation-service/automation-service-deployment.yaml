@@ -15,15 +15,22 @@ spec:
       labels:
         app: automation-service
         space: userspace
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
     spec:
       imagePullSecrets:
         - name: docker-secret
       containers:
         - name: automation-service
-          image: bazantinc/bazant:automation_service-0.7
+          image: bazantinc/bazant:automation_service-test
           imagePullPolicy: Always
           ports:
-            - containerPort: 2137
+            - containerPort: 8000
+              name: api
+            - containerPort: 8001
+              name: metrics
           env:
             - name: CONFIG_SERVICE_URL
               valueFrom:
