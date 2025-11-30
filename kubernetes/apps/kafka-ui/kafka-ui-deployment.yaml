@@ -26,5 +26,5 @@ spec:
             - name: KAFKA_CLUSTERS_0_NAME
               value: local-kafka
             - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
-              value: kafka:9092
+              value: bazant-kafka-bootstrap.kafka.svc:9092
       restartPolicy: Always

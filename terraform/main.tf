@@ -159,6 +159,12 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
   skip_service_principal_aad_check = true
 }
 
+resource "azurerm_role_assignment" "aks_network_contributor" {
+  scope                = azurerm_virtual_network.vnet.id
+  role_definition_name = "Network Contributor"
+  principal_id         = azurerm_kubernetes_cluster.aks_cluster.identity[0].principal_id
+}
+
 # --- CURRENTLY OFF - START SECTION ---
 # # --- Managed Identity for builder job to push ---
 # resource "azurerm_user_assigned_identity" "builder_identity" {

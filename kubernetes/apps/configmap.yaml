@@ -4,7 +4,7 @@ metadata:
   name: service-config
 data:
   POSTGRES_CONNECTION_STR: "r2dbc:postgresql://postgres:5432/postgres"
-  KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+  KAFKA_BOOTSTRAP_SERVERS: "bazant-kafka-bootstrap.kafka.svc:9092"
   CONFIG_SERVICE_URL: "localhost"
   CONFIG_SERVICE_PORT: "80"
   CONFIG_SERVICE_FULL_URL: "localhost:80"

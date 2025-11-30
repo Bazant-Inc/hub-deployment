@@ -238,12 +238,16 @@ kubectl create secret docker-registry docker-secret \
   "--docker-email=$DOCKER_EMAIL"
 echo "Docker - ok"
 
+echo "Setting up Kubernetes Strimzi operator"
+
+kubectl create namespace kafka
+kubectl create -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
 
 echo "Setting up Kubernetes cluster..."
 cd kubernetes
 kubectl apply -k env/azure
 cd ..
-echo ""
+echo "Kubernetes cluster up and running!"
 
 # ----------------------------------------------------
 
