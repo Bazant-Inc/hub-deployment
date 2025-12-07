@@ -77,11 +77,11 @@ resource "azurerm_private_dns_zone_virtual_network_link" "link_hub_vnet" {
 # --- Azure Container Registry (ACR) ---
 
 resource "azurerm_container_registry" "acr" {
-  name                = var.acr_name
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
-  sku                 = "Premium"
-  admin_enabled       = false
+  name                          = var.acr_name
+  resource_group_name           = azurerm_resource_group.rg.name
+  location                      = azurerm_resource_group.rg.location
+  sku                           = "Premium"
+  admin_enabled                 = false
   public_network_access_enabled = false
 }
 
@@ -101,8 +101,8 @@ resource "azurerm_private_endpoint" "pep" {
     name                           = "acr-privateserviceconnection"
     is_manual_connection           = false
     private_connection_resource_id = azurerm_container_registry.acr.id
-    
-    subresource_names              = ["registry"] 
+
+    subresource_names = ["registry"]
   }
 }
 
@@ -118,6 +118,16 @@ resource "azurerm_container_registry_agent_pool" "main" {
 
 
 # --- Azure AKS ---
+
+# Public static IP for AKS ingress
+resource "azurerm_public_ip" "nginx_ingress_ip" {
+  allocation_method   = "Static"
+  location            = azurerm_resource_group.rg.location
+  name                = "nginx_ingress_ip"
+  resource_group_name = azurerm_resource_group.rg.name
+  sku                 = "Standard"
+  domain_name_label   = "bazant"
+}
 
 # Create the AKS cluster
 resource "azurerm_kubernetes_cluster" "aks_cluster" {
@@ -151,11 +161,17 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
   kubernetes_version = var.kubernetes_version
 }
 
-# AKS to ACR Integration
+# Azure role assignments
+resource "azurerm_role_assignment" "aks_public_ip_contributor" {
+  principal_id         = azurerm_kubernetes_cluster.aks_cluster.identity[0].principal_id
+  scope                = azurerm_public_ip.nginx_ingress_ip.id
+  role_definition_name = "Network Contributor"
+}
+
 resource "azurerm_role_assignment" "aks_acr_pull" {
-  scope                = azurerm_container_registry.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_kubernetes_cluster.aks_cluster.kubelet_identity[0].object_id
+  scope                            = azurerm_container_registry.acr.id
+  role_definition_name             = "AcrPull"
+  principal_id                     = azurerm_kubernetes_cluster.aks_cluster.kubelet_identity[0].object_id
   skip_service_principal_aad_check = true
 }
 
@@ -212,21 +228,31 @@ resource "helm_release" "ingress-nginx" {
   repository       = "https://kubernetes.github.io/ingress-nginx"
   chart            = "ingress-nginx"
 
+  depends_on = [azurerm_role_assignment.aks_public_ip_contributor]
+
   set = [
     {
-      name = "controller.service.externalTrafficPolicy"
+      name  = "controller.service.externalTrafficPolicy"
       value = "Local"
     },
     {
-      name = "tcp.9092"
+      name  = "controller.service.loadBalancerIP",
+      value = azurerm_public_ip.nginx_ingress_ip.ip_address
+    },
+    {
+      name  = "controller.service.annotations.service\\.beta\\.kubernetes\\.io/azure-load-balancer-resource-group"
+      value = azurerm_resource_group.rg.name
+    },
+    {
+      name  = "tcp.9092"
       value = "default/kafka:9092"
     },
     {
-      name = "tcp.29092"
+      name  = "tcp.29092"
       value = "default/kafka:29092"
     },
     {
-      name = "tcp.5432"
+      name  = "tcp.5432"
       value = "default/postgres:5432"
     }
   ]

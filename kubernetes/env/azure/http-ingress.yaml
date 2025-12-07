@@ -3,12 +3,19 @@ kind: Ingress
 metadata:
   name: main-ingress
   annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - bazant.eastus2.cloudapp.azure.com
+      secretName: bazant-azure-tls
   rules:
-    - http:
+    - host: bazant.eastus2.cloudapp.azure.com
+      http:
         paths:
           - path: /api(/|$)(.*)
             pathType: ImplementationSpecific

@@ -11,6 +11,8 @@ resources:
   - ../../apps/jobs
   - ../../apps/observability
   - http-ingress.yaml
+  - https://github.com/cert-manager/cert-manager/releases/download/v1.19.1/cert-manager.yaml
+  - issuer.yaml
 patches:
   - path: configmap.yaml
     target:
