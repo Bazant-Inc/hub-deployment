@@ -6,6 +6,7 @@ resources:
   - ../../apps/backend
   - ../../apps/kafka
   - ../../apps/kafka-ui
+  - ../../apps/frontend
   - ../../apps/postgres
   - ../../apps/jobs
   - ../../apps/observability
