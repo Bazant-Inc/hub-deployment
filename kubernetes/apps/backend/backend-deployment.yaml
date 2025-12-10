@@ -57,6 +57,8 @@ spec:
                 configMapKeyRef:
                   name: service-config
                   key: CONFIG_SERVICE_URL
+            - name: LOGGING_LEVEL_PL_BAZANT_BACKEND
+              value: "DEBUG"
           livenessProbe:
             httpGet:
               path: /actuator/health/liveness
