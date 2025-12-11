@@ -147,6 +147,7 @@ if [ ! -d ".terraform" ]; then
   terraform init
 fi
 
+echo ""
 echo "Applying terraform changes..."
 terraform apply
 echo ""
@@ -154,6 +155,7 @@ cd ..
 
 # ----------------------------------------------------
 
+echo ""
 echo "Filling ConfigMap with necessary values..."
 acr_login_server=$(get_tf_output "acr_login_server")
 config_service_url=$(get_tf_output "function_app_hostname")
@@ -209,6 +211,7 @@ spoke_sas=$(az storage container generate-sas -n spoke --account-name "$storage_
 
 echo "Generated SAS tokens for storage containers"
 
+echo ""
 echo "Populating Mongo/storage k8s secrets..."
 replace_kube_env "apps/secrets.yaml" "MONGO_URI" "$mongo_conn_str"
 replace_kube_env "apps/secrets.yaml" "STORAGE_ACC" "$storage_acc_name"
@@ -218,18 +221,20 @@ echo "Secrets populated!"
 
 # ----------------------------------------------------
 
+echo ""
 echo "Building and pushing mongo-job container..."
 docker build -t bazantinc/bazant:mongo-job jobs/mongo-job
 docker push bazantinc/bazant:mongo-job
 
 # ----------------------------------------------------
 
+echo ""
 echo "Connecting to Kubernetes cluster..."
 resource_group=$(get_tf_var "resource_group_name")
 aks_cluster_name=$(get_tf_var "aks_cluster_name")
 az aks get-credentials --resource-group "$resource_group" --name "$aks_cluster_name"
 
-
+echo ""
 echo "Creating docker secrets in Kubernetes..."
 kubectl create secret docker-registry docker-secret \
   "--docker-server=https://index.docker.io/v1/" \
@@ -238,11 +243,23 @@ kubectl create secret docker-registry docker-secret \
   "--docker-email=$DOCKER_EMAIL"
 echo "Docker - ok"
 
+echo ""
+echo "Setting up Kubernetes cert manager"
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.19.1/cert-manager.yaml
+
+echo ""
+echo "Waiting for cert-manager to be ready..."
+kubectl wait --namespace cert-manager \
+  --for=condition=available deployment/cert-manager-webhook \
+  --timeout=120s
+
+echo ""
 echo "Setting up Kubernetes Strimzi operator"
 
 kubectl create namespace kafka
 kubectl create -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
 
+echo ""
 echo "Setting up Kubernetes cluster..."
 cd kubernetes
 kubectl apply -k env/azure
@@ -251,15 +268,18 @@ echo "Kubernetes cluster up and running!"
 
 # ----------------------------------------------------
 
+echo ""
 echo "Deploying Azure Function..."
 function_name=$(get_tf_var "function_app_name")
 deploy_config_service "$temp_dir" "$function_name"
 
+echo ""
 echo "Uploading necessary files to Storage Account..."
 storage_push_files "$temp_dir" "$storage_acc_name"
 
 # ----------------------------------------------------
 
+echo ""
 echo "Pushing Orchestrator to ACR..."
 deploy_orchestrator_to_acr "$temp_dir" "$acr_login_server"
 
