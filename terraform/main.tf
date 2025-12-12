@@ -242,18 +242,6 @@ resource "helm_release" "ingress-nginx" {
     {
       name  = "controller.service.annotations.service\\.beta\\.kubernetes\\.io/azure-load-balancer-resource-group"
       value = azurerm_resource_group.rg.name
-    },
-    {
-      name  = "tcp.9092"
-      value = "default/kafka:9092"
-    },
-    {
-      name  = "tcp.29092"
-      value = "default/kafka:29092"
-    },
-    {
-      name  = "tcp.5432"
-      value = "default/postgres:5432"
     }
   ]
 }

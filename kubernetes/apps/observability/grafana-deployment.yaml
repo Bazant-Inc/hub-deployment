@@ -64,7 +64,6 @@ spec:
               name: grafana-pv
             - mountPath: /etc/grafana/provisioning/datasources
               name: grafana-datasources-volume
-
       volumes:
         - name: grafana-pv
           persistentVolumeClaim:
