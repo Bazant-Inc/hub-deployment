@@ -3,6 +3,7 @@
 
 # Ignore variables files
 *.auto.tfvars
+terraform.tfvars
 
 
 # Ignore override files

@@ -134,9 +134,11 @@ else
     done
 fi
 
-echo "Target subscription id: $selected_sub_id"
-sed -i '/variable "subscription_id"/,/\}/s/^\(\s*default\s*=\s*\)".*"/\1"'"$selected_sub_id"'"/' ./terraform/variables.tf
-echo ""
+echo "Persisting subscription ID to terraform.tfvars..."
+
+cat <<EOF > ./terraform/terraform.tfvars
+subscription_id = "$selected_sub_id"
+EOF
 
 # ----------------------------------------------------
 
@@ -205,7 +207,11 @@ replace_kube_env "env/azure/configmap.yaml" "CONFIG_SERVICE_URL" "$config_servic
 mongo_conn_str=$(get_tf_output "mongo_connection_str")
 storage_acc_name=$(get_tf_var "storage_account_name")
 
-sas_end=$(date -u -d "1 year" '+%Y-%m-%dT%H:%MZ')
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    sas_end=$(date -u -v+1y '+%Y-%m-%dT%H:%MZ')
+else
+    sas_end=$(date -u -d "1 year" '+%Y-%m-%dT%H:%MZ')
+fi
 tfstate_sas=$(az storage container generate-sas -n tfstate --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
 spoke_sas=$(az storage container generate-sas -n spoke --account-name "$storage_acc_name" --permissions r --expiry "$sas_end" --https-only -o tsv)
 
@@ -240,7 +246,8 @@ kubectl create secret docker-registry docker-secret \
   "--docker-server=https://index.docker.io/v1/" \
   "--docker-username=$DOCKER_USERNAME" \
   "--docker-password=$DOCKER_PASSWORD" \
-  "--docker-email=$DOCKER_EMAIL"
+  "--docker-email=$DOCKER_EMAIL" \
+  --dry-run=client -o yaml | kubectl apply -f -
 echo "Docker - ok"
 
 echo ""
@@ -256,8 +263,8 @@ kubectl wait --namespace cert-manager \
 echo ""
 echo "Setting up Kubernetes Strimzi operator"
 
-kubectl create namespace kafka
-kubectl create -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
+kubectl create namespace kafka --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply --server-side -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
 
 echo ""
 echo "Setting up Kubernetes cluster..."

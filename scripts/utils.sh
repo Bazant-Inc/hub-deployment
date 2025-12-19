@@ -57,11 +57,11 @@ replace_kube_env() {
   local env_name="$2"
   local env_value="$3"
 
-  local escaped_env_value=$(escape_for_sed "$env_value")
+  export PERL_ENV_VAL="$env_value"
 
   cd kubernetes
 
-  sed -i -E "s#(^.*\b$env_name\b\s*:\s*\").*(\".*$)#\1$escaped_env_value\2#" "$kube_file"
+  perl -i -pe 's/(^.*\b'"$env_name"'\b\s*:\s*").*(".*$)/$1$ENV{PERL_ENV_VAL}$2/' "$kube_file"
 
   echo "Updated $env_name in kubernetes/$kube_file"
   cd ..
