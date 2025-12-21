@@ -66,7 +66,3 @@ replace_kube_env() {
   echo "Updated $env_name in kubernetes/$kube_file"
   cd ..
 }
-
-escape_for_sed() {
-  printf '%s\n' "$1" | sed -e 's/[&#\\]/\\&/g'
-}

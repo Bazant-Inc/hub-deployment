@@ -16,27 +16,32 @@ echo ""
 
 # ----------------------------------------------------
 
+if ! command -v perl >/dev/null 2>&1; then
+    echo "Error: Perl could not be found" >&2
+    exit 1
+fi
+
 if ! command -v az >/dev/null 2>&1
 then
-    echo "Azure CLI could not be found"
+    echo "Error: Azure CLI could not be found"
     exit 1
 fi
 
 if ! command -v terraform >/dev/null 2>&1
 then
-    echo "Terraform CLI could not be found"
+    echo "Error: Terraform CLI could not be found" >&2
     exit 1
 fi
 
 if ! command -v kubectl >/dev/null 2>&1
 then
-    echo "Kubernetes CLI could not be found"
+    echo "Error: Kubernetes CLI could not be found" >&2
     exit 1
 fi
 
 if ! command -v func >/dev/null 2>&1
 then
-    echo "Azure Function Core Tools could not be found"
+    echo "Error: Azure Function Core Tools could not be found" >&2
     exit 1
 fi
 
@@ -45,6 +50,14 @@ fi
 if ! docker info > /dev/null 2>&1; then
     echo "Error: Docker is not running or you lack permissions." >&2
     exit 1
+fi
+
+docker pull hello-world
+docker tag hello-world bazantinc/bazant:auth-test
+
+if ! docker push bazantinc/bazant:auth-test > /dev/null 2>&1; then
+  echo "Error: Not logged in to private Docker registry." >&2
+  exit 1
 fi
 
 # ----------------------------------------------------
@@ -71,14 +84,14 @@ done < "$env_file"
 
 echo "Checking if variables are set in $env_file..."
 if ! check_vars "DOCKER_USERNAME" "DOCKER_EMAIL" "DOCKER_PASSWORD"; then
-  echo "One or more required variables are missing. Exiting."
+  echo "Error: One or more required variables are missing" >&2
   exit 1
 fi
 echo "Variables set"
 
 echo "Checking if secrets are set in secrets.yml file..."
 if ! check_secrets; then
-  echo "Some secrets are not set"
+  echo "Error: Some secrets are not set" >&2
   exit 1
 fi
 echo "Secrets set"
@@ -93,7 +106,7 @@ echo ""
 
 # ----------------------------------------------------
 
-echo "Retreiving subscription id from Azure..."
+echo "Retrieving subscription id from Azure..."
 tenant_names=()
 subscription_ids=()
 
@@ -108,7 +121,7 @@ done < <(az account list --query "[].id" -o tsv)
 num_subscriptions="${#subscription_ids[@]}"
 
 if [ "$num_subscriptions" -eq 0 ]; then
-    echo -e "No subscriptions found. Please log in with 'az login'"
+    printf "No subscriptions found. Please log in with 'az login'\n" >&2
     exit 1
 fi
 
@@ -116,7 +129,7 @@ if [ "$num_subscriptions" -eq 1 ]; then
     echo "Found only one subscription: ${tenant_names[0]}"
     selected_sub_id="${subscription_ids[0]}"
 else
-    echo -e "Please select the subscription to activate"
+    echo "Please select the subscription to activate"
 
     for i in "${!tenant_names[@]}"; do
         printf "  %d) %s\n" "$((i + 1))" "${tenant_names[$i]}"
@@ -129,7 +142,7 @@ else
             selected_sub_id="${subscription_ids[$selected_index]}"
             break
         else
-            echo -e "Invalid input. Please enter a number between 1 and $num_subscriptions"
+            printf "Invalid input. Please enter a number between 1 and %s\n" "$num_subscriptions"
         fi
     done
 fi
@@ -145,7 +158,7 @@ EOF
 cd terraform
 
 if [ ! -d ".terraform" ]; then
-  echo "'.terraform' directory not found. Running terraform init..."
+  printf "'.terraform' directory not found. Running terraform init...\n"
   terraform init
 fi
 
@@ -262,7 +275,6 @@ kubectl wait --namespace cert-manager \
 
 echo ""
 echo "Setting up Kubernetes Strimzi operator"
-
 kubectl create namespace kafka --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply --server-side -f 'https://strimzi.io/install/latest?namespace=kafka' -n kafka
 
