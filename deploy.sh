@@ -230,7 +230,7 @@ echo "Secrets populated!"
 echo ""
 echo "Building and pushing mongo-job container..."
 docker buildx create --use --name multiarch-builder --driver docker-container 2>/dev/null || true
-docker buildx build --platform linux/amd64,linux/arm64 --tag bazantinc/bazant:mongo-job --push jobs/mongo-job
+docker buildx build --platform linux/amd64 --tag bazantinc/bazant:mongo-job --push jobs/mongo-job
 
 # ----------------------------------------------------
 
