@@ -1,7 +1,7 @@
 variable "subscription_id" {
   type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default     = "<sub_id>"
+  default     = "<sub-id>"
 }
 
 variable "resource_group_name" {
