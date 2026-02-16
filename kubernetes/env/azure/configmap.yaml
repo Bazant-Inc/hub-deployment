@@ -4,5 +4,5 @@ metadata:
   name: service-config
 data:
   CONFIG_SERVICE_PORT: "443"
-  CONFIG_SERVICE_URL: ""
-  ACR_LOGIN_SERVER: ""
+  CONFIG_SERVICE_URL: "https://devbazantfuncfunctionne.azurewebsites.net"
+  ACR_LOGIN_SERVER: "bazantacr.azurecr.io"
