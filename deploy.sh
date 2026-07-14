@@ -262,9 +262,9 @@ storage_push_files "$temp_dir" "$storage_acc_name"
 
 # ----------------------------------------------------
 
-echo ""
-echo "Pushing Orchestrator to ACR..."
-deploy_orchestrator_to_acr "$temp_dir" "$acr_login_server"
+#echo ""
+#echo "Pushing Orchestrator to ACR..."
+#deploy_orchestrator_to_acr "$temp_dir" "$acr_login_server"
 
 # ----------------------------------------------------
 
