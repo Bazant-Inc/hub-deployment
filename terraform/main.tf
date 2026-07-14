@@ -106,15 +106,15 @@ resource "azurerm_private_endpoint" "pep" {
   }
 }
 
-resource "azurerm_container_registry_agent_pool" "main" {
-  name                      = "acr-agent-pool"
-  resource_group_name       = azurerm_resource_group.rg.name
-  container_registry_name   = azurerm_container_registry.acr.name
-  location                  = azurerm_resource_group.rg.location
-  virtual_network_subnet_id = azurerm_subnet.agent_pool_subnet.id
-  tier                      = "S1"
-  instance_count            = 1
-}
+# resource "azurerm_container_registry_agent_pool" "main" {
+#   name                      = "acr-agent-pool"
+#   resource_group_name       = azurerm_resource_group.rg.name
+#   container_registry_name   = azurerm_container_registry.acr.name
+#   location                  = azurerm_resource_group.rg.location
+#   virtual_network_subnet_id = azurerm_subnet.agent_pool_subnet.id
+#   tier                      = "S1"
+#   instance_count            = 1
+# }
 
 
 # --- Azure AKS ---

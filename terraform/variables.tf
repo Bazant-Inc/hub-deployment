@@ -1,7 +1,7 @@
 variable "subscription_id" {
   type        = string
   description = "Azure subscription ID, access via 'az account list'"
-  default     = "776b9643-929d-44e7-a75b-2250dd71f98d"
+  default     = "cc129243-68aa-4a93-921b-61dc59da94cb"
 }
 
 variable "resource_group_name" {
@@ -31,19 +31,19 @@ variable "acr_name" {
 variable "kubernetes_version" {
   type        = string
   description = "The version of Kubernetes to use for the AKS cluster."
-  default     = "1.32.6"
+  default     = "1.36.0"
 }
 
 variable "node_vm_size" {
   type        = string
   description = "Type of VM in Azure."
-  default     = "Standard_A2_v2"
+  default     = "Standard_D2s_v3"
 }
 
 variable "system_node_count" {
   type        = number
   description = "The number of nodes in the system node pool."
-  default     = 2
+  default     = 1
 }
 
 variable "function_app_name" {
